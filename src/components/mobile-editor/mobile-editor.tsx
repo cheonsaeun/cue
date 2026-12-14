@@ -279,8 +279,8 @@ export function MobileEditor({ sample = false, projectId, demo = false }: { samp
     setChecked(next);
   }
 
-  function openNote(note?: FeedbackNote) {
-    setNoteKeyboardOpen(false);
+  function openNote(note?: FeedbackNote, showKeyboard = false) {
+    setNoteKeyboardOpen(showKeyboard);
     setEditingNote(note?.id);
     setNoteDraft(note?.text ?? "");
     setDraftPhoto(!!note?.photo);
@@ -407,7 +407,7 @@ export function MobileEditor({ sample = false, projectId, demo = false }: { samp
                 setSelectedLight(choice);
                 setFlowError("");
               }}
-              notes={notes} onNote={openNote} onRemove={requestNoteDeletion}
+              notes={notes} onAddNote={() => openNote(undefined, demo)} onEditNote={openNote} onRemove={requestNoteDeletion}
               onMenuInfo={() => {
                 setChecked((current) => new Set([...current, "G01-toppings"]));
                 openNote(notes.find((note) => checked.has(note.id) && !!note.text));

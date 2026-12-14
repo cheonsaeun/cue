@@ -47,7 +47,7 @@ function LightingChoices({ lighting, onLighting }: {
   </fieldset>;
 }
 
-export function FeedbackPanel({ asset, reviews, active, checked, toggle, lighting, onLighting, notes, onNote, onRemove, onMenuInfo, onReference }: {
+export function FeedbackPanel({ asset, reviews, active, checked, toggle, lighting, onLighting, notes, onAddNote, onEditNote, onRemove, onMenuInfo, onReference }: {
   asset: AssetId;
   reviews: AIReview[];
   active?: string;
@@ -56,7 +56,8 @@ export function FeedbackPanel({ asset, reviews, active, checked, toggle, lightin
   lighting?: Lighting;
   onLighting: (lighting: Lighting) => void;
   notes: FeedbackNote[];
-  onNote: (note?: FeedbackNote) => void;
+  onAddNote: () => void;
+  onEditNote: (note: FeedbackNote) => void;
   onRemove: (id: string) => void;
   onMenuInfo: () => void;
   onReference: () => void;
@@ -103,11 +104,11 @@ export function FeedbackPanel({ asset, reviews, active, checked, toggle, lightin
           thumbnail={note.photo && <Thumb id={note.photo} className="me-note-thumbnail" />}>
           {note.photo && note.text && <p>참고 사진 첨부</p>}
         </FeedbackChoice>
-        <button className="me-icon" type="button" aria-label="내 피드백 편집" onClick={() => onNote(note)}><Pencil size={16} /></button>
+        <button className="me-icon" type="button" aria-label="내 피드백 편집" onClick={() => onEditNote(note)}><Pencil size={16} /></button>
         <button className="me-icon" type="button" aria-label="내 피드백 삭제" onClick={() => onRemove(note.id)}><Trash2 size={16} /></button>
       </div>
     ))}
-    {asset !== "F03" && asset !== "F04" && <button className="me-link me-add-feedback" type="button" onClick={() => onNote()}><Plus size={17} />피드백 직접 추가하기</button>}
+    {asset !== "F03" && asset !== "F04" && <button className="me-link me-add-feedback" type="button" onClick={onAddNote}><Plus size={17} />피드백 직접 추가하기</button>}
   </section>;
 }
 
