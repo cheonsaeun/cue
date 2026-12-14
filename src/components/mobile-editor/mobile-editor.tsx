@@ -1,18 +1,21 @@
 "use client";
 
 import {
-  Aperture, ArrowRight, ArrowUpRight,
+  ArrowRight, ArrowUpRight,
   Check, ChevronRight, ClipboardList, Ellipsis, History, ImagePlus, Menu, Plus,
   RotateCcw, Settings, SlidersHorizontal, Trash2, UserRound,
 } from "lucide-react";
 import Link from "next/link";
+import { AutosizeTextarea } from "@/components/ui/autosize-textarea";
+import { Logo } from "@/components/brand/logo";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
+import { useStore } from "zustand";
 import { assets, initialPrompt, menuPrompt } from "@/data/makguksu/assets";
 import type { AIReview, AssetId, ImageVersion, Lighting } from "@/data/makguksu/model";
 import { canUseFoodReference, feedbackFor, foodReferenceParts, type ReferencePart } from "@/data/makguksu/refinement";
-import { loadSample, useWorkspace, type FeedbackNote } from "@/store/workspace-store";
+import { createDemoWorkspace, loadSample, useWorkspace, type FeedbackNote } from "@/store/workspace-store";
 import { PhotoStage, Thumb, usePhotoMenu } from "./mobile-canvas";
 import type { PhotoPoint } from "./mobile-canvas";
 import { FullPhoto, PhotoPicker, SourceOptions, type PickerScreen } from "./photo-screens";
@@ -89,12 +92,14 @@ function demoFeedback(asset?: AssetId) {
   return "사진을 더 자연스럽게 다듬어줘";
 }
 
-export function MobileEditor({ sample, projectId }: { sample: boolean; projectId?: string }) {
+export function MobileEditor({ sample = false, projectId, demo = false }: { sample?: boolean; projectId?: string; demo?: boolean }) {
+  const [demoStore] = useState(() => demo ? createDemoWorkspace() : undefined);
+  const store = demoStore ?? useWorkspace;
   const router = useRouter();
   const [pastProjects, setPastProjects] = useState<SavedProject[]>([]);
   const [hiddenExamples, setHiddenExamples] = useState<string[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>();
-  const workspace = useWorkspace();
+  const workspace = useStore(store);
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
   const [selectedLight, setSelectedLight] = useState<Lighting>();
   const [draftParts, setDraftParts] = useState<ReferencePart[]>([...foodReferenceParts]);
@@ -112,7 +117,7 @@ export function MobileEditor({ sample, projectId }: { sample: boolean; projectId
   const editorScroll = useRef<HTMLDivElement>(null);
   const scrollBeforeFullscreen = useRef(0);
   const [flowError, setFlowError] = useState("");
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(demo);
   const [sheet, setSheet] = useState<Sheet>();
   const [active, setActive] = useState<string>();
   const [prompt, setPrompt] = useState("");
@@ -120,6 +125,7 @@ export function MobileEditor({ sample, projectId }: { sample: boolean; projectId
   const film = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (demoStore) return () => demoStore.endSession();
     if (initialized.current) return;
     initialized.current = true;
     const name = sample ? "guided-creative-workspace-sample-v1" : projectStorageName(projectId);
@@ -132,7 +138,7 @@ export function MobileEditor({ sample, projectId }: { sample: boolean; projectId
       }
       setReady(true);
     });
-  }, [sample, projectId]);
+  }, [sample, projectId, demoStore]);
 
   const { versions, selectedId, brief, busy } = workspace;
   const selected = ready ? versions.find(({ id }) => id === selectedId) : undefined;
@@ -152,8 +158,12 @@ export function MobileEditor({ sample, projectId }: { sample: boolean; projectId
   }, [selectedId]);
 
   function openProjectMenu() {
-    setPastProjects(readSavedProjects());
-    setHiddenExamples(readHiddenExamples());
+    if (demo) {
+      setPastProjects(versions.length ? [{ id: "", title: brief.title }] : []);
+    } else {
+      setPastProjects(readSavedProjects());
+      setHiddenExamples(readHiddenExamples());
+    }
     setSheet("project-menu");
   }
 
@@ -161,35 +171,45 @@ export function MobileEditor({ sample, projectId }: { sample: boolean; projectId
     if (!deleteTarget) return;
     if (deleteTarget.kind === "feedback") {
       const { id, versionId } = deleteTarget;
-      const state = useWorkspace.getState();
+      const state = store.getState();
       const items = state.notes[versionId] ?? [];
       state.setNotes(versionId, items.filter((note) => note.id !== id));
       if (selectedId === versionId) setChecked((items) => new Set([...items].filter((item) => item !== id)));
       setFlowError("");
     } else if (deleteTarget.kind === "example") {
-      const next = Array.from(new Set([...readHiddenExamples(), deleteTarget.title]));
-      localStorage.setItem(hiddenExamplesStorage, JSON.stringify(next));
+      const next = Array.from(new Set([...(demo ? hiddenExamples : readHiddenExamples()), deleteTarget.title]));
+      if (!demo) localStorage.setItem(hiddenExamplesStorage, JSON.stringify(next));
       setHiddenExamples(next);
     } else {
-      const state = useWorkspace.getState();
+      const state = store.getState();
       const currentProject = deleteTarget.kind === "project" && !sample && deleteTarget.id === (projectId ?? "");
       if ((currentProject || deleteTarget.kind === "reset") && state.busy) return;
       if (currentProject || deleteTarget.kind === "reset") {
-        if (sample) loadSample();
+        if (demoStore) demoStore.resetSession();
+        else if (sample) loadSample();
         else state.reset();
         setPrompt("");
         setKeyboardOpen(false);
         resetView();
       }
       if (deleteTarget.kind === "project") {
-        localStorage.removeItem(projectStorageName(deleteTarget.id));
-        openProjectMenu();
+        if (demo) setPastProjects([]);
+        else localStorage.removeItem(projectStorageName(deleteTarget.id));
+        setSheet("project-menu");
+        if (!demo) setPastProjects(readSavedProjects());
       }
     }
     setDeleteTarget(undefined);
   }
 
   function newProject() {
+    if (demoStore) {
+      demoStore.resetSession();
+      setPrompt("");
+      setKeyboardOpen(false);
+      resetView();
+      return;
+    }
     const id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
     setSheet(undefined);
     router.push(`/demo/workspace?project=${id}`);
@@ -344,22 +364,22 @@ export function MobileEditor({ sample, projectId }: { sample: boolean; projectId
       <div ref={editorScroll} className={`me-app ${!image ? "me-start-app" : "me-feedback-app"}`} aria-busy={!ready || busy}>
         <header className="me-header">
           <button className="me-icon me-back" type="button" aria-label="프로젝트 메뉴" onClick={openProjectMenu}><Menu size={21} /></button>
-          <div className="me-header-title">
+          <span className="me-header-logo"><Logo width={46} theme="dark" /></span>
+          {(!demo || image) && <div className="me-header-title">
             <h1>{brief.title}</h1>
-          </div>
+          </div>}
           {image && <button className="me-icon me-more" type="button" aria-label="편집 옵션" onClick={() => setSheet("tools")}><Ellipsis size={21} /></button>}
         </header>
 
         {!ready ? <div className="me-loading">작업을 불러오는 중</div> : !image ? (
           <section className="me-start">
             <div className="me-start-intro">
-              <Aperture size={26} />
               <h2>어떤 사진을<br />만들어 볼까요?</h2>
               <p>메뉴판과 홍보물에 어울리는 자연스러운 사진을 만들어 보세요.</p>
             </div>
             <form className="me-prompt-form me-start-composer" onSubmit={submitPrompt}>
               <label htmlFor="mobile-initial-prompt" className="me-sr-only">만들고 싶은 사진</label>
-              <textarea id="mobile-initial-prompt" rows={2} value={prompt} readOnly onFocus={openKeyboard} onClick={openKeyboard}
+              <AutosizeTextarea id="mobile-initial-prompt" value={prompt} readOnly onFocus={openKeyboard} onClick={openKeyboard}
                 placeholder="만들고 싶은 메뉴 사진을 설명해 주세요" />
               {workspace.error && <p role="alert" className="me-error">{workspace.error}</p>}
               <Button type="submit" disabled={busy || !prompt.trim()}>{busy ? "사진 만드는 중…" : "사진 만들기"}<ArrowRight size={18} /></Button>
@@ -419,7 +439,7 @@ export function MobileEditor({ sample, projectId }: { sample: boolean; projectId
             <h3>작업 목록</h3>
             {pastProjects.map(({ id, title }) => (
               <div className="me-project-row" key={id}>
-                <Link href={id ? `/demo/workspace?project=${id}` : "/demo/workspace"} onClick={() => setSheet(undefined)}>
+                <Link href={demo ? "/demo/b" : id ? `/demo/workspace?project=${id}` : "/demo/workspace"} onClick={(event) => { if (demo) event.preventDefault(); setSheet(undefined); }}>
                   {title}{id && <small>{new Date(parseInt(id.split("-")[0], 36)).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}</small>}
                 </Link>
                 <button className="me-icon me-list-delete" type="button" disabled={busy && !sample && id === (projectId ?? "")}
@@ -443,7 +463,7 @@ export function MobileEditor({ sample, projectId }: { sample: boolean; projectId
         {sheet === "note" && <EditorSheet title={editingNote ? "내 피드백 편집" : "피드백 직접 추가하기"} onClose={() => setSheet(undefined)}>
           <form className="me-prompt-form" onSubmit={saveNote}>
             <label className="me-sr-only" htmlFor="mobile-note">피드백 입력</label>
-            <textarea id="mobile-note" rows={3} value={noteDraft} inputMode="none" placeholder="피드백을 입력해 주세요"
+            <AutosizeTextarea id="mobile-note" value={noteDraft} inputMode="none" placeholder="피드백을 입력해 주세요"
               onFocus={openNoteKeyboard} onClick={openNoteKeyboard} onChange={(event) => setNoteDraft(event.target.value)} />
             {draftPhoto ? <>
               <div className="me-note-attachment"><Thumb id="S00" /><span>참고 사진</span><button type="button" className="me-link" onClick={() => setDraftPhoto(false)}>제거</button></div>
@@ -478,7 +498,7 @@ export function MobileEditor({ sample, projectId }: { sample: boolean; projectId
         {sheet === "prompt" && <EditorSheet title="말로 수정 요청하기" onClose={() => setSheet(undefined)}>
           <form className="me-prompt-form" onSubmit={submitPrompt}>
             <label htmlFor="mobile-edit-prompt" className="me-sr-only">수정할 내용</label>
-            <textarea id="mobile-edit-prompt" rows={3} value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="어떤 부분을 바꾸고 싶나요?" />
+            <AutosizeTextarea id="mobile-edit-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="어떤 부분을 바꾸고 싶나요?" />
             {workspace.error && <p role="alert" className="me-error">{workspace.error}</p>}
             <Button type="submit" disabled={busy || !prompt.trim()}>{busy ? "수정하는 중…" : "수정 요청 보내기"} <ArrowRight size={17} /></Button>
           </form>

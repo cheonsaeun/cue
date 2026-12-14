@@ -1,0 +1,8 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/_global-error/page": "/_global-error",
+  "/demo/workspace/page": "/demo/workspace",
+  "/page": "/",
+  "/demo/a/page": "/demo/a",
+  "/demo/b/page": "/demo/b"
+}

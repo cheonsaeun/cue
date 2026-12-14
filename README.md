@@ -9,9 +9,12 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-- [데모 선택](http://127.0.0.1:3000/)
-- [빈 프로젝트 시작 또는 저장된 작업 재개](http://127.0.0.1:3000/demo/workspace)
-- [G04 검토 예시](http://127.0.0.1:3000/demo/workspace?sample=1) · 일반 작업 공간과 저장 기록을 독립적으로 유지한다.
+- [A/B 데모 선택](http://127.0.0.1:3000/)
+- [Version A · Conversational AI](http://127.0.0.1:3000/demo/a)
+- [Version B · cue.](http://127.0.0.1:3000/demo/b)
+- [개발용 편집기](http://127.0.0.1:3000/demo/workspace) · 이 경로에서는 기존 로컬 작업을 이어서 열 수 있다.
+
+A/B 체험은 진입마다 빈 세션으로 시작하며 사용자 작업을 브라우저 저장소에 기록하지 않는다. Version A에서 이전 결과를 저장하고 갤러리에서 다시 첨부하거나, 시연용 카메라로 실제 메뉴 사진을 첨부할 수 있다. 두 버전은 같은 이미지 에셋과 Mock Provider를 사용한다. Version A의 채팅 화면은 시연용이며 실제 OpenAI 서비스에 연결되지 않는다.
 
 배경과 에셋은 [PROJECT_SPEC.md](PROJECT_SPEC.md), 플랫폼·화면·인터랙션·우선순위는 [MOBILE_UX_SPEC.md](MOBILE_UX_SPEC.md)를 따른다. 개발 환경은 Next.js App Router, React, TypeScript, Zustand, Lucide, CSS와 SVG를 사용한다. 시스템 한글 폰트와 로컬 PNG를 사용하며, 의존성을 설치한 뒤 핵심 시연에 외부 AI 서비스나 별도 키가 필요 없다.
 
@@ -67,4 +70,4 @@ F03은 선명한 질감과 밝고 깨끗한 조명, F04는 선명한 질감과 �
 
 ## 실제 스마트폰에서 열기
 
-같은 Wi-Fi에 연결한 뒤 개발 머신에서 `pnpm exec next dev --webpack --hostname 0.0.0.0`으로 실행한다. 스마트폰에서 개발 머신의 로컬 IP와 포트 3000을 사용해 `/demo/workspace?sample=1`에 접속한다. 데스크톱의 기본 로컬 실행 주소는 127.0.0.1이다.
+같은 Wi-Fi에 연결한 뒤 개발 머신에서 `pnpm exec next dev --webpack --hostname 0.0.0.0`으로 실행한다. 스마트폰에서 개발 머신의 로컬 IP와 포트 3000을 사용해 `/`에 접속한다. 데스크톱의 기본 로컬 실행 주소는 127.0.0.1이다.

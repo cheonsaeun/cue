@@ -36,6 +36,7 @@
   gap: 9px;
   padding: 0 12px 0 10px;
 }
+.me-header-logo { flex: none; }
 .me-header-title { flex: 1; min-width: 0; }
 .me-header h1 { overflow: hidden; font-size: 17px; font-weight: 770; letter-spacing: -.053em; line-height: 1.32; text-overflow: ellipsis; white-space: nowrap; }
 .me-icon {
@@ -149,16 +150,15 @@
 .me-tools button svg:last-child { margin-left: auto; color: var(--muted); }
 .me-prompt-form { display: grid; gap: 8px; }
 .me-prompt-form textarea {
-  width: 100%; padding: 12px; min-height: 66px;
+  width: 100%; padding: 12px; min-height: 44px;
   border: 1px solid var(--line); border-radius: 10px;
-  background: var(--white); color: var(--ink); font-size: 16px; resize: vertical;
+  background: var(--white); color: var(--ink); font-size: 16px; line-height: 1.4;
 }
 .me-error { color: #ff9ba9; font-size: 12px; }
 .me-loading { padding: 30px 19px; color: var(--muted); }
 .me-start-app { overflow-y: auto; }
 .me-start { padding: 0 14px max(15px, env(safe-area-inset-bottom, 0px)); }
 .me-start-intro { margin: 19px 2px 13px; }
-.me-start-intro > svg { color: var(--violet); }
 .me-start-intro h2 { font-size: 29px; line-height: 1.08; letter-spacing: -.065em; margin: 7px 0; }
 .me-start-intro p { font-size: 13px; color: var(--muted); }
 .me-start-options { display: flex; gap: 13px; }
@@ -237,6 +237,7 @@
 .me-start-intro p { max-width: 245px; margin-top: 12px; }
 .me-start-composer { margin-bottom: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 17px; background: var(--white); box-shadow: 0 9px 24px #34293d0a; }
 .me-start-composer textarea { border: 0; padding: 7px; }
+.me-start-composer textarea::placeholder { font-size: 14px; }
 .me-start-options { gap: 7px; }
 .me-start-options .me-link { background: var(--lavender); padding-inline: 8px; }
 
@@ -325,19 +326,6 @@
 .me-dialog-center .me-dialog-panel { padding: 12px 15px 15px; }
 
 .me-start-composer textarea[readonly] { cursor: text; resize: none; }
-.me-demo-keyboard {
-  margin: 3px -14px 0; padding: 9px 5px max(5px, env(safe-area-inset-bottom, 0px));
-  background: #29272f; border-top: 1px solid #413c49;
-}
-.me-keyboard-keys { display: grid; width: 100%; gap: 4px; padding: 0; color: var(--ink); border: 0; background: transparent; }
-.me-key-row { display: flex; justify-content: center; gap: 3px; }
-.me-key-row b {
-  display: grid; place-items: center; width: 9%; height: 33px; border-radius: 5px;
-  background: #46424e; color: #faf8fd; font-size: 15px; font-weight: 620;
-}
-.me-key-row .me-key-control { background: #383441; width: 11%; font-size: 11px; }
-.me-key-row .me-key-space { width: 48%; font-size: 11px; }
-.me-keyboard-close { display: flex; justify-content: center; width: 100%; min-height: 36px; }
 .me-start:has(.me-demo-keyboard) { min-height: 0; }
 .me-start:has(.me-demo-keyboard) .me-start-intro { margin-top: auto; }
 

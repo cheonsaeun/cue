@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 import {
-  Aperture, ArrowDownToLine, ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, ChevronLeft,
+  ArrowDownToLine, ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, ChevronLeft,
   CircleHelp, ClipboardList, Columns2, Ellipsis, GitBranch, ImagePlus, Layers2, Plus, ScanLine, Sparkles, Undo2, X,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -156,7 +157,7 @@ export function Workspace({ sample }: { sample: boolean }) {
   return (
     <main className="workspace" aria-busy={!ready}>
       <header className="workspace-header">
-        <Link href="/" className="brand"><span className="brand-icon"><Aperture size={19} strokeWidth={1.6} /></span><span>Guided Creative<br />Workspace</span></Link>
+        <Link href="/" className="brand"><Logo width={56} /></Link>
         <span className="header-divider" />
         <div className="project-name"><span>프로젝트</span><strong>{brief.title}</strong></div>
         <nav className="header-actions" aria-label="프로젝트 도구">

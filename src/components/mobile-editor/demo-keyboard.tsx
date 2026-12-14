@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowBigUp, CornerDownLeft, Delete, Globe2 } from "lucide-react";
+import "./demo-keyboard.css";
 
 const rows = [
   ["ㅂ", "ㅈ", "ㄷ", "ㄱ", "ㅅ", "ㅛ", "ㅕ", "ㅑ", "ㅐ", "ㅔ"],

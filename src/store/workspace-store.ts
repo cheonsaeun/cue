@@ -1,6 +1,6 @@
 "use client";
 
-import { create } from "zustand";
+import { create, createStore, type StateCreator } from "zustand";
 import { persist } from "zustand/middleware";
 import { assets } from "@/data/makguksu/assets";
 import type { AlternativeGroup, AssetId, ImageVersion, ProjectBrief } from "@/data/makguksu/model";
@@ -59,7 +59,7 @@ export const sampleVersions: ImageVersion[] = (["G01", "G02", "G03", "G04"] as c
   attributes: {}, createdAt: index, request: { prompt: assets[assetId].productionPrompt },
 }));
 
-export const useWorkspace = create<WorkspaceStore>()(persist<WorkspaceStore, [], [], Project>((set, get) => ({
+const workspaceState = (session: () => unknown): StateCreator<WorkspaceStore> => (set, get) => ({
   ...empty(), past: [], busy: false, error: "",
   select: (selectedId) => set({ selectedId, error: "" }),
   updateBrief: (brief) => set((state) => ({ brief, past: [...state.past, snapshot(state)] })),
@@ -99,13 +99,13 @@ export const useWorkspace = create<WorkspaceStore>()(persist<WorkspaceStore, [],
   setNotes: (versionId, notes) => set((state) => ({ notes: { ...state.notes, [versionId]: notes }, error: "" })),
   refine: async (request) => {
     const state = get();
-    const sessionName = useWorkspace.persist.getOptions().name;
+    const sessionId = session();
     const source = state.versions.find(({ id }) => id === state.selectedId);
     if (!source || state.busy) return false;
     set({ busy: true, error: "" });
     try {
       const output = await mockProvider.refine(source.assetId, request, request.referenceAssetId ?? state.composition.product);
-      if (sessionName !== useWorkspace.persist.getOptions().name) return false;
+      if (sessionId !== session()) return false;
       if (!output) {
         set({ error: "선택한 항목에 대응하는 예시 이미지가 없어요. 준비된 수정 항목을 확인해 주세요." });
         return false;
@@ -122,18 +122,18 @@ export const useWorkspace = create<WorkspaceStore>()(persist<WorkspaceStore, [],
       });
       return true;
     } finally {
-      if (sessionName === useWorkspace.persist.getOptions().name) set({ busy: false });
+      if (sessionId === session()) set({ busy: false });
     }
   },
   generate: async (prompt) => {
     const state = get();
-    const sessionName = useWorkspace.persist.getOptions().name;
+    const sessionId = session();
     if (state.busy || !prompt.trim()) return false;
     const source = state.versions.find((version) => version.id === state.selectedId);
     set({ busy: true, error: "" });
     try {
       const output = await mockProvider.generate({ current: source?.assetId, prompt });
-      if (sessionName !== useWorkspace.persist.getOptions().name) return false;
+      if (sessionId !== session()) return false;
       if (!output) {
         set({ error: source ? "이 버전에서 지원하는 수정 방향을 AI 리뷰에서 확인해 주세요." : "비빔막국수 메뉴 사진 요청으로 시작해 보세요." });
         return false;
@@ -141,12 +141,12 @@ export const useWorkspace = create<WorkspaceStore>()(persist<WorkspaceStore, [],
       get().add(output.assetId, source ? [source.id] : [], false, { prompt });
       return true;
     } finally {
-      if (sessionName === useWorkspace.persist.getOptions().name) set({ busy: false });
+      if (sessionId === session()) set({ busy: false });
     }
   },
   compose: async () => {
     const state = get();
-    const sessionName = useWorkspace.persist.getOptions().name;
+    const sessionId = session();
     const { textureId, lightingId, product } = state.composition;
     const texture = state.versions.find(({ id }) => id === textureId)?.attributes.texture;
     const lighting = state.versions.find(({ id }) => id === lightingId)?.attributes.lighting;
@@ -154,11 +154,11 @@ export const useWorkspace = create<WorkspaceStore>()(persist<WorkspaceStore, [],
     set({ busy: true, error: "" });
     try {
       const output = await mockProvider.compose({ texture, lighting, product });
-      if (sessionName !== useWorkspace.persist.getOptions().name) return false;
+      if (sessionId !== session()) return false;
       get().add(output.assetId, [textureId, lightingId], false, { referenceAssetId: product });
       return true;
     } finally {
-      if (sessionName === useWorkspace.persist.getOptions().name) set({ busy: false });
+      if (sessionId === session()) set({ busy: false });
     }
   },
   undo: () => set((state) => {
@@ -168,12 +168,26 @@ export const useWorkspace = create<WorkspaceStore>()(persist<WorkspaceStore, [],
   reset: () => {
     if (!get().busy) set({ ...empty(), past: [], error: "" });
   },
-}), {
+});
+
+export const useWorkspace = create<WorkspaceStore>()(persist<WorkspaceStore, [], [], Project>(workspaceState((): string | undefined => useWorkspace.persist.getOptions().name), {
   name: "guided-creative-workspace-v1",
   partialize: snapshot,
   merge: (persisted, current) => ({ ...current, ...empty(), ...(persisted as Project | undefined), past: [], busy: false, error: "" }),
   skipHydration: true,
 }));
+
+export function createDemoWorkspace() {
+  let session = 0;
+  const store = createStore<WorkspaceStore>()(workspaceState(() => session));
+  return Object.assign(store, {
+    endSession() { session += 1; },
+    resetSession() {
+      session += 1;
+      store.setState({ ...empty(), past: [], busy: false, error: "" });
+    },
+  });
+}
 
 export function loadSample() {
   useWorkspace.setState({

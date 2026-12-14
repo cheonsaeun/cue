@@ -49,7 +49,6 @@ svg { flex-shrink: 0; vertical-align: middle; }
   background: var(--surface); border-bottom: 1px solid var(--line); z-index: 3;
 }
 .brand { display: inline-flex; gap: 9px; align-items: center; line-height: 1.05; font-size: 12px; font-weight: 780; letter-spacing: -.015em; white-space: nowrap; }
-.brand-icon, .launcher-mark { display: grid; place-items: center; width: 33px; height: 33px; color: white; background: var(--accent); border-radius: 7px; }
 .header-divider { height: 21px; width: 1px; background: var(--line); flex-shrink: 0; }
 .project-name { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .project-name > span { color: var(--muted); font-size: 11px; }
@@ -206,8 +205,6 @@ svg { flex-shrink: 0; vertical-align: middle; }
 .compare-grid strong { font-size: 12px; }
 
 .launcher { width: min(600px, calc(100% - 48px)); margin: 0 auto; padding: clamp(45px, 11vh, 110px) 0 30px; }
-.launcher-mark { width: 47px; height: 47px; margin-bottom: 24px; }
-.launcher h1 { font-size: clamp(44px, 8vw, 74px); line-height: .99; letter-spacing: -.065em; margin: 10px 0 17px; }
 .launcher p { color: var(--muted); max-width: 425px; font-size: 14px; line-height: 1.65; }
 .launcher-options { display: grid; gap: 8px; margin-top: 25px; }
 .launcher-options > * { display: flex; align-items: center; gap: 12px; padding: 11px 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; }
@@ -232,3 +229,6 @@ body:has(.launcher) { background: #17161b; color: #f3f0f6; color-scheme: dark; }
 .launcher-options > * { background: #232129; border-color: #39343f; }
 .launcher-options > a:hover { color: #f3f0f6; background: #383047; border-color: #a58bcf; }
 .launcher .eyebrow, .launcher-options svg { color: #cab8f8; }
+
+
+.cue-logo { display: block; height: auto; }

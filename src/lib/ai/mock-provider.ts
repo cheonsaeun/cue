@@ -29,8 +29,12 @@ const transitions: Partial<Record<AssetId, [RegExp, AssetId][]>> = {
   R01: [[/다시|현실|질감/, "R02"]],
 };
 
+export function waitForMock<T>(value: T) {
+  return new Promise<T>((resolve) => setTimeout(() => resolve(value), 620));
+}
+
 function result(assetId: AssetId) {
-  return new Promise<GenerationResult>((resolve) => setTimeout(() => resolve({ assetId }), 620));
+  return waitForMock<GenerationResult>({ assetId });
 }
 
 export const mockProvider: AIProvider = {

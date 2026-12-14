@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Guided Creative Workspace",
+  title: "cue.",
   description: "AI Art Director · Creative Capstone Design Project",
 };
 
