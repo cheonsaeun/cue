@@ -24,34 +24,35 @@ const finalPrompt = [
   "세 번째 이미지에서는 따뜻한 자연광 분위기만 가져와줘.",
 ].join("\n");
 
+const thoughts: readonly string[] = [
+  "메뉴판에 넣을 비빔막국수 사진이 필요해. 입력창을 눌러서 전문적인 식당 사진 느낌으로 부탁해 보자.",
+  "우리 가게 막국수엔 오이가 안 들어가는데. 오이 대신 열무김치만 들어간다고 알려줘야겠다.",
+  "열무김치는 들어갔네. 김은 빼고, 그릇이 다 보이게 해서 제대로 찍은 메뉴 사진처럼 다듬어 보자.",
+  "이제 그릇은 잘 보이네. 뒤에 있는 컵이랑 반찬을 빼면 막국수에 더 눈이 갈 것 같아.",
+  "배경은 깔끔해졌는데 면이랑 양념이 조금 인위적으로 보여. 질감을 더 현실적으로 바꿔 달라고 해보자.",
+  "둘 다 맘에 안드네… 직전 이미지를 저장해서 다시 첨부해주고 더 자세히 요청해보자",
+  "이번 질감은 자연스럽네. 면발이랑 김치의 결이 조금 더 선명하면 어떨까?",
+  "이전 질감이 더 좋았던 것 같아. 직전 이미지를 다시 줘야겠다.",
+  "조명이 너무 차가워 보이네. 직전 이미지를 다시 줘야겠다.",
+  "질감이 계속 아쉽네. 메뉴 사진을 한 번 찍어서 참고용으로 줘야겠어. 조명은 자연광 느낌으로 가지만, 배경은 전처럼 검은 느낌이 깔끔할 것 같네",
+  "따뜻한 빛도 좋고 재료도 실제 메뉴처럼 보여. 면발이랑 고명만 조금 더 선명하게 마무리해 볼까?",
+  "이 정도면 메뉴판에 써도 되겠다. 마지막 사진을 저장해 둬야지.",
+];
+
 type AttachmentStep = {
-  thought: string;
   required: readonly AssetId[];
   mustSave?: AssetId;
 };
 
 const attachmentSteps: Partial<Record<number, AttachmentStep>> = {
-  5: {
-    thought: "둘 다 맘에 안드네… 직전 이미지를 저장해서 다시 첨부해주고 더 자세히 요청해보자",
-    required: ["G04"],
-    mustSave: "G04",
-  },
-  7: {
-    thought: "이전 질감이 더 좋았던 것 같아. 직전 이미지를 다시 줘야겠다.",
-    required: ["T01"],
-  },
-  8: {
-    thought: "조명이 너무 차가워 보이네. 직전 이미지를 다시 줘야겠다.",
-    required: ["T01"],
-  },
-  9: {
-    thought: "질감이 계속 아쉽네. 메뉴 사진을 한 번 찍어서 참고용으로 줘야겠어. 조명은 자연광 느낌으로 가지만, 배경은 전처럼 검은 느낌이 깔끔할 것 같네",
-    required: ["S00", "T01", "L02"],
-  },
+  5: { required: ["G04"], mustSave: "G04" },
+  7: { required: ["T01"] },
+  8: { required: ["T01"] },
+  9: { required: ["S00", "T01", "L02"] },
 };
 
 export function chatThought(step: number) {
-  return attachmentSteps[step]?.thought;
+  return thoughts[step];
 }
 
 export function chatGallery(step: number, saved: readonly AssetId[]) {
