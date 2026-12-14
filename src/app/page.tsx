@@ -2,8 +2,8 @@ import { ArrowUpRight } from "lucide-react";
 import "@/components/demo/demo.css";
 
 const versions = [
-  { id: "A", name: "Conversational AI", description: "채팅 기반 이미지 제작" },
-  { id: "B", name: "cue.", description: "AI 가이드 기반 이미지 제작" },
+  { id: "A", description: "채팅 기반 이미지 제작" },
+  { id: "B", description: "AI 가이드 기반 이미지 제작" },
 ] as const;
 
 export default function Home() {
@@ -21,11 +21,10 @@ export default function Home() {
           <p>식당 사장님이 되어 메뉴판에 사용할 먹음직스럽고 자연스러운 음식 사진을 만들어 보세요.</p>
         </section>
         <div className="demo-versions">
-          {versions.map(({ id, name, description }) => (
+          {versions.map(({ id, description }) => (
             <a href={`/demo/${id.toLowerCase()}`} className="demo-version" key={id}>
-              <span className="demo-eyebrow">Version {id}</span>
-              <strong>{name}</strong>
-              <span>{description}</span>
+              <strong>Version {id}</strong>
+              <span className="demo-version-description">{description}</span>
               <span className="demo-version-cta">{id} 버전 시작하기 <ArrowUpRight size={16} aria-hidden="true" /></span>
             </a>
           ))}

@@ -23,7 +23,7 @@
   border: 1px solid #dedbd7; border-radius: 10px; color: #242426; font-size: 12px;
 }
 .demo-version strong { font-size: clamp(14px, 4.15vw, 22px); line-height: 1.2; letter-spacing: -.046em; }
-.demo-version > span:nth-child(3) { color: #56535a; margin-bottom: 7px; }
+.demo-version-description { color: #56535a; margin-bottom: 7px; }
 .demo-version-cta { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: auto; min-height: 43px; padding: 5px 8px; color: white; background: #35333a; border-radius: 7px; font-size: 12px; font-weight: 750; }
 .demo-version:hover { border-color: #817c87; }
 .demo-version:active .demo-version-cta { background: #25242a; }
