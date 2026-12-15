@@ -6,6 +6,7 @@ import type { AIReview, AssetId, Lighting } from "@/data/makguksu/model";
 import { referenceParts, type ReferencePart } from "@/data/makguksu/refinement";
 import type { FeedbackNote } from "@/store/workspace-store";
 import { Thumb } from "./mobile-canvas";
+import { LightingSelectionPreview } from "./lighting-library";
 
 function FeedbackChoice({ id, title, checked, onChange, children, numbers, thumbnail }: {
   id: string; title: string; checked: boolean; onChange: () => void; children?: ReactNode; numbers?: number[]; thumbnail?: ReactNode;
@@ -83,10 +84,10 @@ export function FeedbackPanel({ asset, reviews, active, checked, toggle, lightin
       <div className={active === "G04-light" ? "me-feedback-highlight" : ""}>
         <FeedbackChoice numbers={[4]} id="G04-light" checked={checked.has("G04-light")} title="조명과 분위기 바꿔 보기" onChange={() => toggle("G04-light")}>
           <p>빛의 방향과 밝기를 바꾸면 분위기를 더 정갈하거나 아늑하게 연출할 수 있어요</p>
-          {checked.has("G04-light") && (onOpenLighting ?
-            <button type="button" className="me-link me-reference-link" onClick={onOpenLighting}>
-              {lighting === "clean" ? "밝고 정갈하게 · 변경" : lighting === "warm" ? "따뜻한 자연광 · 변경" : "조명 선택"}
-            </button> : <LightingChoices lighting={lighting} onLighting={onLighting} />)}
+          {checked.has("G04-light") && (onOpenLighting ? (
+            lighting ? <LightingSelectionPreview lighting={lighting} onOpen={onOpenLighting} /> :
+              <button type="button" className="me-link me-reference-link" onClick={onOpenLighting}>조명 선택</button>
+          ) : <LightingChoices lighting={lighting} onLighting={onLighting} />)}
         </FeedbackChoice>
       </div>
     </> : asset === "F01" || asset === "F02" ? (

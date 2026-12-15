@@ -1,0 +1,56 @@
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/.pnpm/next@16.5.1_@types+node@24.19.5_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/next/dist/build/webpack/loaders/css-loader/src/index.js??ruleSet[1].rules[15].oneOf[10].use[2]!./node_modules/.pnpm/next@16.5.1_@types+node@24.19.5_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/next/dist/build/webpack/loaders/postcss-loader/src/index.js??ruleSet[1].rules[15].oneOf[10].use[3]!./src/components/demo/demo.css ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+.demo-landing {
+  min-height: 100dvh;
+  display: grid;
+  place-items: start center;
+  padding: max(44px, env(safe-area-inset-top, 0px)) 20px max(30px, env(safe-area-inset-bottom, 0px));
+  background: #f5f4f1;
+  color: #242426;
+  color-scheme: light;
+}
+.demo-landing-inner { width: min(100%, 620px); }
+.demo-landing-intro { display: grid; gap: 9px; margin-bottom: 25px; }
+.demo-landing-intro h1 { max-width: 520px; font-size: clamp(32px, 8vw, 52px); font-weight: 800; line-height: 1.04; letter-spacing: -.061em; }
+.demo-landing-intro > p:last-child, .demo-task > p:last-child { color: #57555b; font-size: 14px; }
+.demo-eyebrow { font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; color: #5c5763; }
+.demo-task { background: #eeece8; padding: 15px; border-radius: 10px; display: grid; gap: 6px; }
+.demo-task h2 { font-size: 18px; letter-spacing: -.035em; }
+.demo-versions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
+.demo-version {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 13px 10px 10px; background: #fff;
+  border: 1px solid #dedbd7; border-radius: 10px; color: #242426; font-size: 12px;
+}
+.demo-version strong { font-size: clamp(14px, 4.15vw, 22px); line-height: 1.2; letter-spacing: -.046em; }
+.demo-version-description { color: #56535a; margin-bottom: 7px; }
+.demo-version-cta { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: auto; min-height: 43px; padding: 5px 8px; color: white; background: #35333a; border-radius: 7px; font-size: 12px; font-weight: 750; }
+.demo-version:hover { border-color: #817c87; }
+.demo-version:active .demo-version-cta { background: #25242a; }
+.demo-disclosure { margin-top: 14px; color: #5c5860; font-size: 11px; line-height: 1.6; }
+
+.demo-site { min-height: 100dvh; background: #17171a; display: flex; justify-content: center; }
+.demo-device {
+  --demo-bar-height: 32px;
+  --demo-safe-top: env(safe-area-inset-top, 0px);
+  --demo-offset: calc(var(--demo-bar-height) + var(--demo-safe-top));
+  --demo-content-height: calc(100dvh - var(--demo-offset));
+  width: min(100%, 430px); min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--demo-offset) minmax(0, 1fr); height: 100dvh;
+}
+.demo-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: var(--demo-safe-top) 11px 0;
+  background: #343438; color: #f8f8f9; font-size: 11px; letter-spacing: .02em; font-weight: 650;
+}
+.demo-bar a { display: inline-flex; align-items: center; align-self: stretch; gap: 5px; color: inherit; }
+.demo-content { min-width: 0; min-height: 0; }
+.demo-content .me-presentation, .demo-content .me-app { width: 100%; height: var(--demo-content-height); min-height: 0; }
+.demo-content .me-app { padding-top: 0; border: 0; border-radius: 0; }
+.demo-content .me-full-photo { inset: var(--demo-offset) auto 0 50%; width: min(100%, 430px); transform: translateX(-50%); }
+.demo-content .me-full-close { top: 10px; }
+.demo-content .me-dialog { bottom: var(--keyboard-inset, 0px); max-height: min(83dvh, calc(var(--visible-height, 100dvh) - var(--demo-offset) - 12px)); }
+.demo-content .me-dialog-full, .demo-content .me-dialog-drawer { top: var(--demo-offset); height: var(--demo-content-height); max-height: var(--demo-content-height); }
+.demo-content .me-dialog-center { inset: var(--demo-offset) 0 0; }
+
+.demo-site-light { background: #efede9; }
+.demo-site-light .demo-bar { color: #353141; background: #e9e5ee; }
+

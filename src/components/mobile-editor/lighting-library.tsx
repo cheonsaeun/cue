@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Search } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Lighting } from "@/data/makguksu/model";
 
@@ -31,6 +31,29 @@ const directions = [
 ] as const;
 
 const unavailable = ["부드러운 확산광", "선명한 측면광", "어두운 무드", "차가운 스튜디오광"];
+
+type LightingPhoto = (typeof directions)[number]["photos"][number];
+
+function LightingMosaic({ photos, compact = false }: { photos: readonly LightingPhoto[]; compact?: boolean }) {
+  return <span className={`me-light-library-mosaic${compact ? " is-compact" : ""}`}>
+    {photos.map((photo) => <span key={photo.id}>
+      <Image src={`/images/lighting-references/${photo.id}.jpg`} fill
+        sizes={compact ? "21px" : "(min-width: 430px) 96px, 23vw"} alt={compact ? "" : photo.alt}
+        style={{ objectPosition: "position" in photo ? photo.position : undefined }} />
+    </span>)}
+  </span>;
+}
+
+export function LightingSelectionPreview({ lighting, onOpen }: { lighting: Lighting; onOpen: () => void }) {
+  const direction = directions.find(({ mode }) => mode === lighting);
+  if (!direction) return null;
+
+  return <button type="button" className="me-light-selection" aria-label={`${direction.label} 변경`} onClick={onOpen}>
+    <LightingMosaic photos={direction.photos} compact />
+    <span>{direction.label}</span>
+    <ChevronRight size={16} aria-hidden="true" />
+  </button>;
+}
 
 export function LightingLibrary({ lighting, ready, onSearchComplete, onConfirm }: {
   lighting?: Lighting;
@@ -68,13 +91,7 @@ export function LightingLibrary({ lighting, ready, onSearchComplete, onConfirm }
       <legend className="me-sr-only">조명과 분위기 옵션</legend>
       {directions.map(({ mode, label, description, photos }) => (
         <label className="me-light-library-card" key={mode}>
-          <div className="me-light-library-mosaic">
-            {photos.map((photo) => <span key={photo.id}>
-              <Image src={`/images/lighting-references/${photo.id}.jpg`} fill
-                sizes="(min-width: 430px) 96px, 23vw" alt={photo.alt}
-                style={{ objectPosition: "position" in photo ? photo.position : undefined }} />
-            </span>)}
-          </div>
+          <LightingMosaic photos={photos} />
           <div className="me-light-library-label">
             <input type="radio" name="lighting-reference" aria-label={label} aria-describedby={`light-ref-${mode}`}
               checked={selection === mode} onChange={() => setSelection(mode)} />

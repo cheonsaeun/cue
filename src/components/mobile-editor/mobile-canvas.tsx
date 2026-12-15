@@ -84,9 +84,9 @@ export function PhotoStage({ asset, reviews, active, onReview, onOpen, onPhotoMe
       </button>
       <div className="mobile-photo-actions">
         <PhotoDownload id={asset.id} photoRatio={photoRatio} className="me-icon mobile-photo-control" iconOnly />
-        {!markerLabel && <button className="me-icon mobile-photo-control" type="button" aria-label="사진 크게 보기" title="사진 크게 보기" onClick={onOpen}>
+        <button className="me-icon mobile-photo-control" type="button" aria-label="사진 크게 보기" title="사진 크게 보기" onClick={onOpen}>
           <Maximize size={18} aria-hidden="true" />
-        </button>}
+        </button>
       </div>
       {(outlines.length > 0 || regions.length > 0) && <svg className="mobile-lens-outline" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
         {outlines.map(({ id, annotation }) => ({ id, region: place(annotation) })).map(({ id, region: [x, y, w, h] }) => <g key={id} data-review={id} className={id === active ? "is-active" : undefined}>
