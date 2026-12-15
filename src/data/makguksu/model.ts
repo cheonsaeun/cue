@@ -27,7 +27,7 @@ export interface ImageVersion {
   referenceAssetIds: AssetId[];
   attributes: { texture?: Texture; lighting?: Lighting };
   createdAt: number;
-  request?: { prompt?: string; feedback?: string[]; notes?: string[]; referenceParts?: string[]; referenceAssetId?: AssetId };
+  request?: { prompt?: string; feedback?: string[]; notes?: string[]; referenceParts?: string[]; regions?: Region[]; referenceAssetId?: AssetId };
 }
 
 export type ReviewCategory = "menu-accuracy" | "visual-realism" | "composition" | "creative-direction";

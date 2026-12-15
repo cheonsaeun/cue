@@ -8,14 +8,17 @@ export type ViewTransform = Point & { scale: number };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
-export function usePanZoom({ initialScale, minScale, maxScale, panAtMinimum = true }: {
+export function usePanZoom({ initialScale, minScale, maxScale, panAtMinimum = true, onSwipe, onSwipeDrag }: {
   initialScale: number; minScale: number; maxScale: number; panAtMinimum?: boolean;
+  onSwipe?: (direction: -1 | 1) => void;
+  onSwipeDrag?: (offset: number | null) => void;
 }) {
   const [view, setView] = useState<ViewTransform>({ x: 0, y: 0, scale: initialScale });
   const current = useRef(view);
   const pointers = useRef(new Map<number, Point>());
   const origins = useRef(new Map<number, Point>());
   const dragged = useRef(false);
+  const usedPinch = useRef(false);
 
   function update(next: ViewTransform) {
     current.current = next;
@@ -32,7 +35,13 @@ export function usePanZoom({ initialScale, minScale, maxScale, panAtMinimum = tr
     onPointerDown(event: PointerEvent<HTMLElement>) {
       if (event.button > 0) return;
       const point = { x: event.clientX, y: event.clientY };
-      if (!pointers.current.size) dragged.current = false;
+      if (!pointers.current.size) {
+        dragged.current = false;
+        usedPinch.current = false;
+      } else {
+        usedPinch.current = true;
+        onSwipeDrag?.(0);
+      }
       pointers.current.set(event.pointerId, point);
       origins.current.set(event.pointerId, point);
     },
@@ -63,15 +72,26 @@ export function usePanZoom({ initialScale, minScale, maxScale, panAtMinimum = tr
         });
       } else if (panAtMinimum || previous.scale > minScale) {
         update({ ...previous, x: previous.x + next.x - point.x, y: previous.y + next.y - point.y });
+      } else if (!usedPinch.current) {
+        const dx = next.x - origin.x;
+        const dy = next.y - origin.y;
+        onSwipeDrag?.(Math.abs(dx) > Math.abs(dy) * 1.4 ? dx : 0);
       }
     },
     onPointerUp(event: PointerEvent<HTMLElement>) {
+      const origin = origins.current.get(event.pointerId);
       pointers.current.delete(event.pointerId);
       origins.current.delete(event.pointerId);
+      if (!onSwipe || !origin || usedPinch.current || current.current.scale !== minScale) return;
+      const dx = event.clientX - origin.x;
+      const dy = event.clientY - origin.y;
+      if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.4) onSwipe(dx < 0 ? 1 : -1);
+      else onSwipeDrag?.(null);
     },
     onPointerCancel(event: PointerEvent<HTMLElement>) {
       pointers.current.delete(event.pointerId);
       origins.current.delete(event.pointerId);
+      if (!pointers.current.size && !usedPinch.current) onSwipeDrag?.(null);
     },
     onPointerLeave(event: PointerEvent<HTMLElement>) {
       if (!event.currentTarget.hasPointerCapture(event.pointerId)) {

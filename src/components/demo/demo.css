@@ -47,3 +47,6 @@
 .demo-content .me-dialog { bottom: var(--keyboard-inset, 0px); max-height: min(83dvh, calc(var(--visible-height, 100dvh) - var(--demo-offset) - 12px)); }
 .demo-content .me-dialog-full, .demo-content .me-dialog-drawer { top: var(--demo-offset); height: var(--demo-content-height); max-height: var(--demo-content-height); }
 .demo-content .me-dialog-center { inset: var(--demo-offset) 0 0; }
+
+.demo-site-light { background: #efede9; }
+.demo-site-light .demo-bar { color: #353141; background: #e9e5ee; }

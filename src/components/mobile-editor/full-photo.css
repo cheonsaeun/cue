@@ -1,0 +1,26 @@
+.me-full-photo { position: fixed; inset: 0; background: #000; color: white; overflow: hidden; color-scheme: dark; z-index: 10; }
+.me-full-photo-surface { display: grid; place-items: center; width: 100%; height: 100%; touch-action: none; overflow: hidden; }
+.me-full-image img { display: block; width: 100%; height: auto; max-width: none; max-height: none; user-select: none; pointer-events: none; }
+.me-full-close { position: absolute; z-index: 1; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); background: #282828dc; color: #fff; }
+.me-full-image { position: relative; width: 100%; }
+.me-full-button { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 11px; background: #282828dc; color: #fff; }
+.me-full-save { position: absolute; z-index: 1; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(62px + env(safe-area-inset-right, 0px)); }
+.me-full-navigation, .me-full-footer { position: absolute; bottom: max(12px, env(safe-area-inset-bottom, 0px)); left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 14px; color: #fff; }
+.me-full-navigation span { min-width: 48px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.me-full-navigation button:disabled { opacity: .35; }
+.me-full-footer { flex-direction: column; gap: 8px; padding: 8px 14px; font-size: 13px; background: #000b; }
+.me-full-footer button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: min(100%, 290px); min-height: 44px; border: 0; border-radius: 10px; color: #252133; background: #e8ddff; font-weight: 700; }
+.me-full-region { cursor: crosshair; }
+.me-full-region-box { position: absolute; border: 2px solid #f5eaff; box-shadow: 0 0 0 1px #3e296b, 0 0 0 999px #17112745; background: #bd9fff25; pointer-events: none; }
+.me-full-region { overflow: hidden; }
+
+.me-full-track { position: relative; width: 100%; display: grid; place-items: center; }
+.me-full-track.is-settling { transition: transform .18s ease-out; }
+.me-full-neighbor { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.me-full-neighbor.is-previous { right: 100%; }
+.me-full-neighbor.is-next { left: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .me-full-track.is-settling { transition: none; }
+}
+
+.me-full-framed img { height: 100%; object-fit: contain; }

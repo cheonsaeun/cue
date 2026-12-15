@@ -7,6 +7,7 @@ import type { AssetId, ImageVersion } from "@/data/makguksu/model";
 import { EditorSheet } from "./editor-sheet";
 import { Thumb, usePhotoMenu } from "./mobile-canvas";
 import { usePanZoom } from "./pan-zoom";
+import type { PhotoRatio } from "./photo-format";
 import { PhotoSavePopover, type PhotoSaveTarget } from "./photo-save";
 
 type Node = { id: string; x: number; y: number; width: number; height: number };
@@ -75,7 +76,8 @@ function PhotoNode({ id, label, active, onSelect, onSave }: {
   </button>;
 }
 
-export function HistoryMap({ versions, selected, onSelect }: {
+export function HistoryMap({ versions, selected, onSelect, photoRatio }: {
+  photoRatio?: PhotoRatio;
   versions: ImageVersion[];
   selected?: string;
   onSelect: (id: string) => void;
@@ -145,6 +147,6 @@ export function HistoryMap({ versions, selected, onSelect }: {
       <p className="me-map-detail-text">{details.text}</p>
       {details.fromDemo && <p className="me-copy">이전 버전에서 저장되지 않은 입력은 데모의 알려진 수정 경로를 표시합니다.</p>}
     </EditorSheet>}
-    {photoMenu && <PhotoSavePopover target={photoMenu} onClose={() => setPhotoMenu(undefined)} />}
+    {photoMenu && <PhotoSavePopover target={photoMenu} photoRatio={photoRatio} onClose={() => setPhotoMenu(undefined)} />}
   </>;
 }

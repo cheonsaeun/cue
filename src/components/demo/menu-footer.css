@@ -1,0 +1,19 @@
+.demo-menu-footer {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--menu-footer-line);
+}
+.demo-menu-footer button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  color: inherit;
+  background: transparent;
+}

@@ -3,9 +3,10 @@
 import { create, createStore, type StateCreator } from "zustand";
 import { persist } from "zustand/middleware";
 import { assets } from "@/data/makguksu/assets";
-import type { AlternativeGroup, AssetId, ImageVersion, ProjectBrief } from "@/data/makguksu/model";
+import type { AlternativeGroup, AssetId, ImageVersion, ProjectBrief, Region } from "@/data/makguksu/model";
 import { feedbackFor, type ReferencePart, type Refinement } from "@/data/makguksu/refinement";
 import { mockProvider } from "@/lib/ai/mock-provider";
+import { demoProjectPart, readDemoSession, writeDemoSession } from "@/lib/demo/session";
 
 const initialBrief: ProjectBrief = {
   title: "비빔막국수 메뉴 사진", intendedUse: "식당 메뉴판", desiredStyle: "전문적인 식당 메뉴 사진",
@@ -17,7 +18,7 @@ const menuDetails = {
   constraints: [],
 };
 type Composition = { product?: "S00"; textureId?: string; lightingId?: string };
-export type FeedbackNote = { id: string; text: string; photo?: "S00"; referenceParts?: ReferencePart[] };
+export type FeedbackNote = { id: string; text: string; photo?: "S00"; region?: Region; referenceParts?: ReferencePart[] };
 type Project = { notes: Record<string, FeedbackNote[]>; versions: ImageVersion[]; selectedId?: string; brief: ProjectBrief; composition: Composition };
 type WorkspaceStore = Project & {
   past: Project[];
@@ -118,6 +119,7 @@ const workspaceState = (session: () => unknown): StateCreator<WorkspaceStore> =>
         feedback: request.feedback.map((id) => labels.get(id) ?? id),
         notes: request.notes,
         referenceParts: request.referenceParts,
+        regions: request.regions?.length ? request.regions : undefined,
         referenceAssetId: request.referenceAssetId,
       });
       return true;
@@ -181,7 +183,18 @@ export function createDemoWorkspace() {
   let session = 0;
   const store = createStore<WorkspaceStore>()(workspaceState(() => session));
   return Object.assign(store, {
-    endSession() { session += 1; },
+    connectSession(id: string, number: number) {
+      const part = demoProjectPart("b-workspace", number);
+      const restored = readDemoSession<Project & { past: Project[] }>(part);
+      if (restored) store.setState(restored);
+      const disconnect = store.subscribe((state) => {
+        writeDemoSession(part, { ...snapshot(state), past: state.past }, id);
+      });
+      return () => {
+        session += 1;
+        disconnect();
+      };
+    },
     resetSession() {
       session += 1;
       store.setState({ ...empty(), past: [], busy: false, error: "" });

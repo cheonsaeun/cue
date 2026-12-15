@@ -1,7 +1,7 @@
 import { initialPrompt } from "./assets";
 import type { AssetId, ImageVersion } from "./model";
 
-type HistoryInputKind = "요청" | "AI 피드백" | "직접 추가한 피드백" | "참고 사진" | "이어받은 참고 사진";
+type HistoryInputKind = "요청" | "AI 피드백" | "직접 추가한 피드백" | "수정 영역" | "참고 사진" | "이어받은 참고 사진";
 export type HistoryInput = {
   id: string;
   kind: HistoryInputKind;
@@ -30,6 +30,8 @@ export function historyInputsFor(version: ImageVersion, parents: readonly ImageV
   feedback?.forEach((text, index) => inputs.push({ id: `feedback-${index}`, kind: "AI 피드백", text }));
   const notes = request?.notes?.filter((text) => text.trim());
   notes?.forEach((text, index) => inputs.push({ id: `note-${index}`, kind: "직접 추가한 피드백", text }));
+
+  if (request?.regions?.length) inputs.push({ id: "regions", kind: "수정 영역", text: `사진에서 지정한 영역 ${request.regions.length}개` });
 
   const isSeededExample = version.id === version.assetId;
   if ((!prompt && !feedback?.length) || isSeededExample) {

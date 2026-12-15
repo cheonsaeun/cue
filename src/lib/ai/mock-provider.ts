@@ -30,7 +30,7 @@ const transitions: Partial<Record<AssetId, [RegExp, AssetId][]>> = {
 };
 
 export function waitForMock<T>(value: T) {
-  return new Promise<T>((resolve) => setTimeout(() => resolve(value), 620));
+  return new Promise<T>((resolve) => setTimeout(() => resolve(value), 950));
 }
 
 function result(assetId: AssetId) {
@@ -46,14 +46,16 @@ export const mockProvider: AIProvider = {
   },
   async refine(current, { feedback, notes, lighting, referenceParts }, product) {
     const has = (id: string) => feedback.includes(id);
-    const menuChange = notes.length > 0 && notes.every((note) => /열무\s*김치/.test(note) && /오이.{0,12}(대신|제외|빼|없이|안\s*(들어|넣))/.test(note));
-    const removeSeaweed = notes.length > 0 && notes.every((note) => /김\s*가루.{0,16}(없애|빼|제거|제외|없이|넣지)/.test(note));
+    const menuChange = notes.some((note) => /열무\s*김치/.test(note) && /오이.{0,12}(대신|제외|빼|없이|안\s*(들어|넣))/.test(note));
+    const removeSeaweed = notes.some((note) => /김\s*가루.{0,16}(없애|빼|제거|제외|없이|넣지)/.test(note));
+    const food = has("G04-food") && product && canUseFoodReference(referenceParts ?? []);
+    const light = has("G04-light") && lighting;
     const output = current === "G01" && has("G01-toppings") && menuChange ? "G02"
       : current === "G02" && has("G02-rim") && has("G02-style") && removeSeaweed ? "G03"
-      : notes.length ? undefined
       : current === "G03" && has("G03-cup") && has("G03-sides") ? "G04"
-      : current === "G04" && has("G04-food") && has("G04-light") && product && lighting && canUseFoodReference(referenceParts ?? [])
-        ? finalAssets.natural[lighting]
+      : current === "G04" && food && light ? finalAssets.natural[light]
+      : current === "G04" && food && !has("G04-light") ? "T01"
+      : current === "G04" && light && !has("G04-food") ? alternatives.lighting[light === "warm" ? 1 : 0]
       : current === "F01" && has("final-sharpen") ? finalAssets.sharp.warm
       : current === "F02" && has("final-sharpen") ? finalAssets.sharp.clean
       : undefined;

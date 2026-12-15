@@ -1,8 +1,8 @@
 import { DemoFrame } from "@/components/demo/demo-frame";
-import { MobileEditor } from "@/components/mobile-editor/mobile-editor";
+import { DemoProjects } from "@/components/mobile-editor/demo-projects";
 
 export const metadata = { title: "Version B · cue." };
 
 export default function DemoBPage() {
-  return <DemoFrame version="B"><MobileEditor demo /></DemoFrame>;
+  return <DemoFrame version="B"><DemoProjects /></DemoFrame>;
 }

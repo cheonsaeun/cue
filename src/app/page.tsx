@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { ResetDemoSession } from "@/components/demo/reset-demo-session";
 import "@/components/demo/demo.css";
 
 const versions = [
@@ -9,6 +10,7 @@ const versions = [
 export default function Home() {
   return (
     <main className="demo-landing">
+      <ResetDemoSession />
       <div className="demo-landing-inner">
         <header className="demo-landing-intro">
           <p className="demo-eyebrow">CREATIVE CAPSTONE PROJECT 2026</p>

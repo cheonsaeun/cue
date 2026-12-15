@@ -1,4 +1,4 @@
-import type { AssetId, Lighting } from "./model";
+import type { AIReview, AssetId, Lighting, Region } from "./model";
 import { reviews } from "./reviews";
 
 export const foodReferenceParts = ["면발 표현", "소스 표현", "계란 표현", "야채 표현"] as const;
@@ -11,6 +11,7 @@ export interface Refinement {
   lighting?: Lighting;
   referenceParts?: ReferencePart[];
   referenceAssetId?: "S00";
+  regions?: Region[];
 }
 
 export function canUseFoodReference(parts: readonly ReferencePart[]) {
@@ -22,6 +23,8 @@ export function feedbackFor(id: AssetId) {
   return reviews[id];
 }
 
-export function reviewNumber(id: AssetId, index: number) {
-  return id === "G02" ? index + 2 : index + 1;
+export function reviewChoiceId(asset: AssetId, review: AIReview) {
+  if (asset === "F01" || asset === "F02") return "final-sharpen";
+  if (asset === "G04" && review.action === "texture") return "G04-food";
+  return review.action ? review.id : undefined;
 }

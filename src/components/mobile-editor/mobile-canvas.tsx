@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDownToLine, Maximize } from "lucide-react";
+import { Maximize } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { reviewNumber } from "@/data/makguksu/refinement";
 import { assets } from "@/data/makguksu/assets";
-import type { AIReview, AssetId, ImageAsset } from "@/data/makguksu/model";
+import type { AIReview, AssetId, ImageAsset, Region } from "@/data/makguksu/model";
+
+import { frameBackground, photoFrame, type PhotoRatio } from "./photo-format";
+import { PhotoDownload } from "./photo-save";
 
 export interface PhotoPoint { x: number; y: number }
 
@@ -57,42 +59,54 @@ export function usePhotoMenu(open?: (point: PhotoPoint) => void) {
   };
 }
 
-export function PhotoStage({ asset, reviews, active, onReview, onOpen, onPhotoMenu }: {
+export function PhotoStage({ asset, reviews, active, onReview, onOpen, onPhotoMenu, markerLabel, regions = [], photoRatio }: {
   asset: ImageAsset;
   reviews: AIReview[];
   active?: string;
   onReview: (id: string) => void;
   onOpen: () => void;
   onPhotoMenu: (point: PhotoPoint) => void;
+  markerLabel?: (review: AIReview) => string;
+  regions?: readonly Region[];
+  photoRatio?: PhotoRatio;
 }) {
   const photoMenu = usePhotoMenu(onPhotoMenu);
+  const frame = photoFrame(asset, photoRatio);
+  const place = ([x, y, w, h]: Region): Region =>
+    [frame.x + x * frame.photoWidth, frame.y + y * frame.photoHeight, w * frame.photoWidth, h * frame.photoHeight];
   const selected = reviews.find((review) => review.id === active);
-  const region = selected?.annotation;
+  const outlines = markerLabel ? reviews : selected ? [selected] : [];
 
   return (
-    <div className="mobile-photo" data-asset={asset.id} style={{ aspectRatio: `${asset.width} / ${asset.height}` }} {...photoMenu}>
+    <div className="mobile-photo" data-asset={asset.id} style={{ aspectRatio: `${frame.width} / ${frame.height}`, background: photoRatio ? frameBackground : undefined }} {...photoMenu}>
       <button type="button" className="mobile-photo-open" aria-label="이미지를 전체 화면으로 열기" onClick={onOpen}>
         <Image src={asset.src} alt="" fill sizes="430px" priority draggable={false} />
       </button>
       <div className="mobile-photo-actions">
-        <a className="me-icon mobile-photo-control" aria-label="이미지 저장" title="이미지 저장" href={asset.src} download={asset.src.split("/").at(-1)}>
-          <ArrowDownToLine size={19} aria-hidden="true" />
-        </a>
-        <button className="me-icon mobile-photo-control" type="button" aria-label="사진 크게 보기" title="사진 크게 보기" onClick={onOpen}>
+        <PhotoDownload id={asset.id} photoRatio={photoRatio} className="me-icon mobile-photo-control" iconOnly />
+        {!markerLabel && <button className="me-icon mobile-photo-control" type="button" aria-label="사진 크게 보기" title="사진 크게 보기" onClick={onOpen}>
           <Maximize size={18} aria-hidden="true" />
-        </button>
+        </button>}
       </div>
-      {region && <svg className="mobile-lens-outline" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-        <rect x={region[0] * 1000} y={region[1] * 1000} width={region[2] * 1000} height={region[3] * 1000}
-          rx="16" fill="#c5aeff23" stroke="#e3d8ff" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      {(outlines.length > 0 || regions.length > 0) && <svg className="mobile-lens-outline" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+        {outlines.map(({ id, annotation }) => ({ id, region: place(annotation) })).map(({ id, region: [x, y, w, h] }) => <g key={id} data-review={id} className={id === active ? "is-active" : undefined}>
+          <rect x={x * 1000} y={y * 1000} width={w * 1000} height={h * 1000}
+            rx="10" fill="none" stroke="#251932a0" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+          <rect x={x * 1000} y={y * 1000} width={w * 1000} height={h * 1000}
+            rx="10" fill="none" stroke="#f1e7ff" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        </g>)}
+        {regions.map(([x, y, w, h], index) => <rect key={index} x={x * 1000} y={y * 1000} width={w * 1000} height={h * 1000}
+          rx="12" fill="#e7daff26" stroke="#fff" strokeWidth="2" strokeDasharray="5 3" vectorEffect="non-scaling-stroke" />)}
       </svg>}
       {reviews.map((review, index) => {
-        const [x, y, w, h] = review.annotation;
+        const [x, y, w, h] = place(review.annotation);
+        const left = markerLabel ? Math.max(.12, Math.min(.88, x + w * .5)) : x + w * .5;
+        const top = markerLabel ? Math.max(left > .78 ? .23 : .085, y) : y + h * .5;
         return <button type="button" key={review.id}
-          className={`mobile-hotspot ${selected ? review.id === active ? "is-active" : "is-muted" : ""}`}
-          style={{ left: `${(x + w * .5) * 100}%`, top: `${(y + h * .5) * 100}%` }}
-          aria-label={`${reviewNumber(asset.id, index)}. ${review.title}`} aria-pressed={review.id === active} onClick={() => onReview(review.id)}>
-          <span>{reviewNumber(asset.id, index)}</span>
+          className={`mobile-hotspot ${markerLabel ? "has-label" : ""} ${review.id === active ? "is-active" : ""}`}
+          style={{ left: `${left * 100}%`, top: `${top * 100}%` }}
+          aria-label={`${index + 1}. ${review.title}`} aria-pressed={review.id === active} onClick={() => onReview(review.id)}>
+          <span>{index + 1}{markerLabel ? ` ${markerLabel(review)}` : ""}</span>
         </button>;
       })}
     </div>

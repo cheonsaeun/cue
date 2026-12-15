@@ -1,30 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowLeft, Camera, Check, Image as ImageIcon, X } from "lucide-react";
+import { ArrowLeft, Camera, Check, Image as ImageIcon } from "lucide-react";
 import { assets } from "@/data/makguksu/assets";
-import type { AssetId } from "@/data/makguksu/model";
-import { usePanZoom } from "./pan-zoom";
+
 
 export type PickerScreen = "gallery" | "camera" | "camera-preview";
 
-export function FullPhoto({ id, onClose }: { id: AssetId; onClose: () => void }) {
-  const asset = assets[id];
-  const { view, handlers, reset } = usePanZoom({ initialScale: 1, minScale: 1, maxScale: 5, panAtMinimum: false });
-  return <main className="me-full-photo" aria-label="사진 크게 보기">
-    <button className="me-icon me-full-close" aria-label="사진 크게 보기 닫기" type="button" autoFocus onClick={onClose}><X size={23} /></button>
-    <div className="me-full-photo-surface" {...handlers} onDoubleClick={() => reset(view.scale > 1 ? 1 : 2)}>
-      <Image src={asset.src} alt="작업 이미지" width={asset.width} height={asset.height} priority draggable={false}
-        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }} />
-    </div>
-  </main>;
-}
-
-export function PhotoPicker({ mode, onBack, onCapture, onSelect }: {
-  mode: PickerScreen; onBack: () => void; onCapture: () => void; onSelect: () => void;
+export function PhotoPicker({ mode, onBack, onCapture, onSelect, light = false }: {
+  light?: boolean; mode: PickerScreen; onBack: () => void; onCapture: () => void; onSelect: () => void;
 }) {
   const asset = assets.S00;
-  return <main className="me-presentation"><section className="me-app me-picker">
+  return <main className={`me-presentation ${light ? "me-pilot" : ""}`}><section className="me-app me-picker">
     <header className="me-picker-header">
       <button type="button" className="me-icon" aria-label="뒤로 가기" onClick={onBack}><ArrowLeft size={21} /></button>
       <h1>{mode === "gallery" ? "최근 사진" : mode === "camera" ? "카메라" : "촬영한 사진 확인"}</h1>
