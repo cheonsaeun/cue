@@ -387,12 +387,15 @@
 .me-pilot .mobile-photo-actions .mobile-photo-control {
   position: relative; width: 44px; height: 44px; border: 0; background: transparent;
 }
+.me-pilot .mobile-photo-control:first-child { --photo-control-offset: 9px; }
 .me-pilot .mobile-photo-control::before {
-  content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px;
+  content: ""; position: absolute; left: calc(50% + var(--photo-control-offset, 0px)); top: 50%; width: 26px; height: 26px;
   transform: translate(-50%, -50%); border-radius: 5px; background: #141821bb;
 }
 .me-pilot .mobile-photo-control:active::before { background: #141821e0; }
-.me-pilot .mobile-photo-control svg { position: relative; width: 16px; height: 16px; }
+.me-pilot .mobile-photo-control svg {
+  position: relative; left: var(--photo-control-offset, 0px); width: 16px; height: 16px;
+}
 .mobile-hotspot.has-label { width: auto; min-width: 44px; padding-inline: 2px; }
 .mobile-hotspot.has-label span {
   display: inline-flex; width: auto; min-height: 23px; height: auto; gap: 3px; padding: 2px 6px;
